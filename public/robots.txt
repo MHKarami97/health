@@ -1,1 +1,4 @@
 User-agent: *
+Allow: /
+
+Sitemap: https://health.mhkarami97.ir/sitemap.xml
