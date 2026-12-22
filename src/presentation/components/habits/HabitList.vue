@@ -4,6 +4,7 @@ import { useAppStore } from '@application/stores/appStore'
 import { HabitStreak, type HabitScope } from '@domain/health/Habit'
 import { DateOnly } from '@domain/valueObjects/DateOnly'
 import PageCard from '@presentation/components/shared/PageCard.vue'
+import AppIcon from '@presentation/components/shared/AppIcon.vue'
 import { useAction } from '@presentation/composables/useAction'
 
 var store = useAppStore()
@@ -34,7 +35,13 @@ async function add(): Promise<void> {
     <ul class="flex flex-col gap-2">
       <li v-for="habit in store.visibleHabits" :key="habit.id" class="flex flex-col gap-2 rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-sm">{{ habit.title }} <span v-if="habit.scope === 'shared'" class="muted">(مشترک)</span><span v-if="habit.reminderTime" class="muted"> ⏰ {{ habit.reminderTime }}</span></span>
+          <span class="flex items-center gap-2 text-sm">
+            <span>{{ habit.title }} <span v-if="habit.scope === 'shared'" class="muted">(مشترک)</span></span>
+            <span v-if="habit.reminderTime" class="inline-flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400">
+              <AppIcon name="clock" class="size-3.5" />
+              {{ habit.reminderTime }}
+            </span>
+          </span>
           <span class="flex items-center gap-2">
             <button type="button" :class="isDone(habit.id) ? 'chip-on' : 'chip-off'" @click="store.toggleHabit(habit.id)">{{ isDone(habit.id) ? 'انجام شد ✓' : 'ثبت امروز' }}</button>
             <button type="button" class="text-xs text-rose-500" :aria-label="`حذف ${habit.title}`" @click="store.removeHabit(habit.id)">حذف</button>

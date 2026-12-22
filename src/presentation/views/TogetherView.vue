@@ -6,15 +6,16 @@ import ShoppingPanel from '@presentation/components/together/ShoppingPanel.vue'
 import ChallengesPanel from '@presentation/components/together/ChallengesPanel.vue'
 import PageCard from '@presentation/components/shared/PageCard.vue'
 import TabBar from '@presentation/components/shared/TabBar.vue'
+import type { IconName } from '@presentation/components/shared/icons'
 
 type TogetherTab = 'challenges' | 'plan' | 'shopping'
 
 var store = useAppStore()
 var tab = ref<TogetherTab>('challenges')
-var tabs: { id: TogetherTab; label: string }[] = [
-  { id: 'challenges', label: 'چالش‌ها' },
-  { id: 'plan', label: 'برنامهٔ غذایی' },
-  { id: 'shopping', label: 'لیست خرید' },
+var tabs: { id: TogetherTab; label: string; icon: IconName }[] = [
+  { id: 'challenges', label: 'چالش‌ها', icon: 'trophy' },
+  { id: 'plan', label: 'برنامهٔ غذایی', icon: 'bowl' },
+  { id: 'shopping', label: 'لیست خرید', icon: 'cart' },
 ]
 </script>
 

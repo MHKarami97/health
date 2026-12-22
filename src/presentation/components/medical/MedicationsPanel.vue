@@ -2,6 +2,7 @@
 import { reactive } from 'vue'
 import { useAppStore } from '@application/stores/appStore'
 import PageCard from '@presentation/components/shared/PageCard.vue'
+import AppIcon from '@presentation/components/shared/AppIcon.vue'
 import { useAction } from '@presentation/composables/useAction'
 
 var store = useAppStore()
@@ -22,7 +23,10 @@ function isTaken(dates: string[]): boolean {
   <PageCard title="دارو و ویتامین">
     <ul class="flex flex-col gap-2">
       <li v-for="item in store.current.medications" :key="item.id" class="flex items-center justify-between gap-2 rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
-        <span class="text-sm">{{ item.kind === 'drug' ? '💊' : '🍊' }} {{ item.name }} <span class="muted">{{ item.dose }} · {{ item.time }}</span></span>
+        <span class="flex items-center gap-2 text-sm">
+          <AppIcon :name="item.kind === 'drug' ? 'pill' : 'leaf'" class="size-4 shrink-0 text-teal-600 dark:text-teal-300" />
+          <span>{{ item.name }} <span class="muted">{{ item.dose }} · {{ item.time }}</span></span>
+        </span>
         <span class="flex items-center gap-2">
           <button type="button" :class="isTaken(item.takenDates) ? 'chip-on' : 'chip-off'" @click="store.toggleMedicationTaken(item.id)">{{ isTaken(item.takenDates) ? 'مصرف شد ✓' : 'ثبت مصرف' }}</button>
           <button type="button" class="text-xs text-rose-500" :aria-label="`حذف ${item.name}`" @click="store.removeMedication(item.id)">حذف</button>

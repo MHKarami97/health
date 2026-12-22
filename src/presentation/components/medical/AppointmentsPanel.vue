@@ -5,6 +5,7 @@ import { APPOINTMENT_LABELS, type AppointmentKind } from '@domain/health/Medical
 import { persianDate } from '@domain/valueObjects/DateOnly'
 import PageCard from '@presentation/components/shared/PageCard.vue'
 import PersianDatePicker from '@presentation/components/shared/PersianDatePicker.vue'
+import AppIcon from '@presentation/components/shared/AppIcon.vue'
 import { useAction } from '@presentation/composables/useAction'
 
 var store = useAppStore()
@@ -28,7 +29,10 @@ async function addVaccine(): Promise<void> {
   <PageCard title="نوبت پزشک و دندان‌پزشک">
     <ul class="flex flex-col gap-2">
       <li v-for="item in store.current.appointments" :key="item.id" class="flex items-center justify-between gap-2 rounded-xl bg-slate-50 p-3 text-sm dark:bg-slate-800/60">
-        <span>📅 {{ item.title }} <span class="muted">{{ APPOINTMENT_LABELS[item.kind] }} · {{ persianDate(item.date) }} · {{ item.time }}</span></span>
+        <span class="flex items-center gap-2">
+          <AppIcon name="calendar" class="size-4 shrink-0 text-teal-600 dark:text-teal-300" />
+          <span>{{ item.title }} <span class="muted">{{ APPOINTMENT_LABELS[item.kind] }} · {{ persianDate(item.date) }} · {{ item.time }}</span></span>
+        </span>
         <button type="button" class="text-xs text-rose-500" @click="store.removeAppointment(item.id)">حذف</button>
       </li>
     </ul>
@@ -45,7 +49,10 @@ async function addVaccine(): Promise<void> {
   <PageCard title="واکسن‌ها">
     <ul class="flex flex-col gap-2">
       <li v-for="item in store.current.vaccines" :key="item.id" class="flex items-center justify-between gap-2 rounded-xl bg-slate-50 p-3 text-sm dark:bg-slate-800/60">
-        <span>💉 {{ item.name }} <span class="muted">آخرین: {{ item.lastDate ? persianDate(item.lastDate) : '—' }} · بعدی: {{ item.nextDate ? persianDate(item.nextDate) : '—' }}</span></span>
+        <span class="flex items-center gap-2">
+          <AppIcon name="syringe" class="size-4 shrink-0 text-teal-600 dark:text-teal-300" />
+          <span>{{ item.name }} <span class="muted">آخرین: {{ item.lastDate ? persianDate(item.lastDate) : '—' }} · بعدی: {{ item.nextDate ? persianDate(item.nextDate) : '—' }}</span></span>
+        </span>
         <button type="button" class="text-xs text-rose-500" @click="store.removeVaccine(item.id)">حذف</button>
       </li>
     </ul>

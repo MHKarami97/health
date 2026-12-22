@@ -6,6 +6,7 @@ import { formatDateTimeFa } from '@infrastructure/cloud/cloudFormat'
 import { useLockStore } from '@application/stores/lockStore'
 import { useCloudSyncStore } from '@application/stores/cloudSyncStore'
 import { useToastStore } from '@application/stores/toastStore'
+import AppIcon from '@presentation/components/shared/AppIcon.vue'
 
 var store = useCloudSyncStore()
 var lockStore = useLockStore()
@@ -108,7 +109,7 @@ async function handleKeepLocal(): Promise<void> {
           aria-label="بستن"
           @click="store.dismissDecision()"
         >
-          ✕
+          <AppIcon name="close" class="size-4" />
         </button>
       </div>
 
@@ -132,7 +133,10 @@ async function handleKeepLocal(): Promise<void> {
         </div>
         <div class="flex items-center justify-between">
           <span class="text-slate-500 dark:text-slate-400">وضعیت رمزنگاری ابری:</span>
-          <span class="font-medium">{{ decision.remoteEncrypted ? '🔒 AES-GCM (رمزشده)' : 'ساده (بدون رمز)' }}</span>
+          <span class="inline-flex items-center gap-1.5 font-medium">
+            <AppIcon v-if="decision.remoteEncrypted" name="lock" class="size-3.5" />
+            {{ decision.remoteEncrypted ? 'AES-GCM (رمزشده)' : 'ساده (بدون رمز)' }}
+          </span>
         </div>
       </div>
 

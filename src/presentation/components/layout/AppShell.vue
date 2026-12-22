@@ -1,28 +1,59 @@
 <script setup lang="ts">
+import { useRoute } from 'vue-router'
 import { RouterLink, RouterView } from 'vue-router'
 import { useLockStore } from '@application/stores/lockStore'
 import ProfileSwitcher from '@presentation/components/shared/ProfileSwitcher.vue'
+import AppIcon from '@presentation/components/shared/AppIcon.vue'
+import type { IconName } from '@presentation/components/shared/icons'
 
+var route = useRoute()
 var lockStore = useLockStore()
 
-var tabs = [
-  { to: '/', label: 'خانه', icon: '🏠' },
-  { to: '/nutrition', label: 'تغذیه', icon: '🥗' },
-  { to: '/activity', label: 'فعالیت', icon: '🏃' },
-  { to: '/medical', label: 'پزشکی', icon: '🩺' },
-  { to: '/habits', label: 'عادت‌ها', icon: '✅' },
-  { to: '/together', label: 'مشترک', icon: '👥' },
+var tabs: { to: string; label: string; icon: IconName }[] = [
+  { to: '/', label: 'خانه', icon: 'home' },
+  { to: '/nutrition', label: 'تغذیه', icon: 'apple' },
+  { to: '/activity', label: 'فعالیت', icon: 'activity' },
+  { to: '/medical', label: 'پزشکی', icon: 'medical' },
+  { to: '/habits', label: 'عادت‌ها', icon: 'check-circle' },
+  { to: '/together', label: 'مشترک', icon: 'users' },
 ]
+
+function isActive(path: string): boolean {
+  return route.path === path
+}
 </script>
 
 <template>
   <div class="mx-auto flex min-h-dvh w-full max-w-3xl flex-col">
     <header class="sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-slate-200 bg-white/90 px-4 py-3 backdrop-blur dark:border-slate-800 dark:bg-slate-900/90">
-      <RouterLink to="/" class="text-lg font-bold text-teal-700 dark:text-teal-300">سلامت</RouterLink>
+      <RouterLink to="/" class="flex items-center gap-2" aria-label="سلامت، صفحه اصلی">
+        <span class="flex size-9 items-center justify-center rounded-xl bg-gradient-to-br from-teal-500 to-teal-700 text-white shadow-sm shadow-teal-600/25">
+          <AppIcon name="heart" class="size-5" />
+        </span>
+        <span class="text-lg font-bold text-teal-700 dark:text-teal-300">سلامت</span>
+      </RouterLink>
+
       <div class="flex items-center gap-2">
         <ProfileSwitcher />
-        <button v-if="lockStore.isEnabled" type="button" class="rounded-lg px-2 py-1 text-lg" aria-label="قفل برنامه" @click="lockStore.lock()">🔒</button>
-        <RouterLink to="/settings" class="rounded-lg px-2 py-1 text-lg" aria-label="تنظیمات">⚙️</RouterLink>
+        <button
+          v-if="lockStore.isEnabled"
+          type="button"
+          class="flex size-9 items-center justify-center rounded-xl bg-slate-100 text-slate-600 transition hover:bg-slate-200 active:scale-95 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+          aria-label="قفل برنامه"
+          @click="lockStore.lock()"
+        >
+          <AppIcon name="lock" class="size-[18px]" />
+        </button>
+        <RouterLink
+          to="/settings"
+          class="flex size-9 items-center justify-center rounded-xl transition active:scale-95"
+          :class="isActive('/settings')
+            ? 'bg-teal-600 text-white shadow-sm shadow-teal-600/25'
+            : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'"
+          aria-label="تنظیمات"
+        >
+          <AppIcon name="settings" class="size-[18px]" />
+        </RouterLink>
       </div>
     </header>
 
@@ -30,17 +61,27 @@ var tabs = [
       <RouterView />
     </main>
 
-    <nav class="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] dark:border-slate-800 dark:bg-slate-900" aria-label="منوی اصلی">
-      <div class="mx-auto grid max-w-3xl grid-cols-6">
+    <nav class="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200/80 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur dark:border-slate-800 dark:bg-slate-900/95" aria-label="منوی اصلی">
+      <div class="mx-auto grid max-w-3xl grid-cols-6 px-1.5 pt-1.5 pb-1">
         <RouterLink
           v-for="tab in tabs"
           :key="tab.to"
           :to="tab.to"
-          class="flex flex-col items-center gap-0.5 py-2 text-[11px] text-slate-500 transition dark:text-slate-400"
-          exact-active-class="!text-teal-600 font-semibold dark:!text-teal-300"
+          class="group flex min-w-0 flex-col items-center gap-0.5 rounded-xl py-1 text-[10px] transition sm:text-[11px]"
+          :class="isActive(tab.to)
+            ? 'font-semibold text-teal-700 dark:text-teal-300'
+            : 'text-slate-500 hover:text-teal-600 dark:text-slate-400 dark:hover:text-teal-300'"
+          :aria-current="isActive(tab.to) ? 'page' : undefined"
         >
-          <span class="text-lg" aria-hidden="true">{{ tab.icon }}</span>
-          {{ tab.label }}
+          <span
+            class="flex h-8 w-12 items-center justify-center rounded-full transition-all duration-200"
+            :class="isActive(tab.to)
+              ? 'bg-teal-600 text-white shadow-md shadow-teal-600/25'
+              : 'group-hover:bg-teal-50 dark:group-hover:bg-teal-500/10'"
+          >
+            <AppIcon :name="tab.icon" class="size-[18px] sm:size-5" />
+          </span>
+          <span class="max-w-full truncate">{{ tab.label }}</span>
         </RouterLink>
       </div>
     </nav>

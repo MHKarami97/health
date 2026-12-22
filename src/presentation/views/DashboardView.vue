@@ -9,6 +9,7 @@ import PageCard from '@presentation/components/shared/PageCard.vue'
 import ProgressBar from '@presentation/components/shared/ProgressBar.vue'
 import Counter from '@presentation/components/shared/Counter.vue'
 import DisclaimerBanner from '@presentation/components/shared/DisclaimerBanner.vue'
+import AppIcon from '@presentation/components/shared/AppIcon.vue'
 
 var store = useAppStore()
 var goals = computed(() => store.current.goals)
@@ -60,11 +61,17 @@ function streak(habitId: string): number {
   <PageCard v-if="pendingMedications.length || nextAppointment || attentionCheckups.length" title="پیگیری پزشکی">
     <ul class="flex flex-col gap-2 text-sm">
       <li v-for="item in pendingMedications" :key="item.id" class="flex items-center justify-between gap-2">
-        <span>💊 {{ item.name }} ({{ item.time }})</span>
+        <span class="inline-flex items-center gap-2"><AppIcon name="pill" class="size-4 text-teal-600 dark:text-teal-300" />{{ item.name }} ({{ item.time }})</span>
         <button type="button" class="chip-off" @click="store.toggleMedicationTaken(item.id)">مصرف شد</button>
       </li>
-      <li v-if="nextAppointment">📅 {{ nextAppointment.title }} – {{ persianDate(nextAppointment.date) }}<span v-if="daysToAppointment !== null"> ({{ daysToAppointment === 0 ? 'امروز' : `${daysToAppointment} روز دیگر` }})</span></li>
-      <li v-for="item in attentionCheckups" :key="item.definition.id">🩺 {{ item.definition.title }}: {{ item.status === 'never' ? 'هنوز ثبت نشده' : item.status === 'overdue' ? 'موعدش گذشته' : 'نزدیک موعد' }}</li>
+      <li v-if="nextAppointment" class="flex items-center gap-2">
+        <AppIcon name="calendar" class="size-4 text-teal-600 dark:text-teal-300" />
+        <span>{{ nextAppointment.title }} – {{ persianDate(nextAppointment.date) }}<span v-if="daysToAppointment !== null"> ({{ daysToAppointment === 0 ? 'امروز' : `${daysToAppointment} روز دیگر` }})</span></span>
+      </li>
+      <li v-for="item in attentionCheckups" :key="item.definition.id" class="flex items-center gap-2">
+        <AppIcon name="medical" class="size-4 text-teal-600 dark:text-teal-300" />
+        <span>{{ item.definition.title }}: {{ item.status === 'never' ? 'هنوز ثبت نشده' : item.status === 'overdue' ? 'موعدش گذشته' : 'نزدیک موعد' }}</span>
+      </li>
     </ul>
     <RouterLink to="/medical" class="text-xs text-teal-700 dark:text-teal-300">رفتن به بخش پزشکی</RouterLink>
   </PageCard>

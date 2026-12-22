@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { useThemeStore, type ThemeMode } from '@application/stores/themeStore'
+import AppIcon from '@presentation/components/shared/AppIcon.vue'
+import type { IconName } from '@presentation/components/shared/icons'
 
 var themeStore = useThemeStore()
 
-var options: { value: ThemeMode; label: string; icon: string }[] = [
-  { value: 'system', label: 'سیستم', icon: '🖥️' },
-  { value: 'light', label: 'روشن', icon: '☀️' },
-  { value: 'dark', label: 'تاریک', icon: '🌙' },
+var options: { value: ThemeMode; label: string; icon: IconName }[] = [
+  { value: 'system', label: 'سیستم', icon: 'monitor' },
+  { value: 'light', label: 'روشن', icon: 'sun' },
+  { value: 'dark', label: 'تاریک', icon: 'moon' },
 ]
 </script>
 
@@ -21,10 +23,12 @@ var options: { value: ThemeMode; label: string; icon: string }[] = [
         type="button"
         role="radio"
         :aria-checked="themeStore.mode === option.value"
+        class="inline-flex items-center gap-1.5"
         :class="themeStore.mode === option.value ? 'chip-on' : 'chip-off'"
         @click="themeStore.setMode(option.value)"
       >
-        {{ option.icon }} {{ option.label }}
+        <AppIcon :name="option.icon" class="size-4" />
+        {{ option.label }}
       </button>
     </div>
 

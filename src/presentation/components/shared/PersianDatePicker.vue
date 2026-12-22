@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from 'vue'
 import { JalaliCalendar, type JalaliDate } from '@domain/valueObjects/JalaliCalendar'
+import AppIcon from '@presentation/components/shared/AppIcon.vue'
 
 interface DayCell {
   day: number
@@ -118,7 +119,7 @@ function dayClass(cell: DayCell): string[] {
       @click="open"
     >
       <span>{{ triggerText }}</span>
-      <span aria-hidden="true">📅</span>
+      <AppIcon name="calendar" class="size-4 shrink-0 text-teal-600 dark:text-teal-300" />
     </button>
 
     <Teleport to="body">
@@ -139,11 +140,11 @@ function dayClass(cell: DayCell): string[] {
         >
           <div class="mb-3 flex items-center justify-between gap-2">
             <button type="button" class="btn-soft !px-3" aria-label="ماه قبل" @click="shiftMonth(-1)">
-              <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+              <AppIcon name="chevron-right" class="size-4" />
             </button>
             <p class="text-base font-semibold" aria-live="polite">{{ monthTitle }}</p>
             <button type="button" class="btn-soft !px-3" aria-label="ماه بعد" @click="shiftMonth(1)">
-              <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+              <AppIcon name="chevron-left" class="size-4" />
             </button>
           </div>
 

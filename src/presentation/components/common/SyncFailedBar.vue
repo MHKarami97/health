@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { useLockStore } from '@application/stores/lockStore'
 import { useCloudSyncStore } from '@application/stores/cloudSyncStore'
+import AppIcon from '@presentation/components/shared/AppIcon.vue'
 
 var store = useCloudSyncStore()
 var lockStore = useLockStore()
@@ -40,7 +41,7 @@ async function retry(): Promise<void> {
     >
       <div class="pointer-events-auto flex w-full max-w-lg items-center justify-between gap-3 rounded-xl bg-amber-600 px-4 py-2.5 text-xs font-medium text-white shadow-lg ring-1 ring-amber-700/30">
         <div class="flex min-w-0 items-center gap-2">
-          <span class="text-base shrink-0" aria-hidden="true">⚠️</span>
+          <AppIcon name="warning" class="size-4 shrink-0" />
           <span class="truncate">{{ store.failureBarMessage }}</span>
         </div>
         <div class="flex shrink-0 items-center gap-2">
@@ -59,7 +60,7 @@ async function retry(): Promise<void> {
             aria-label="بستن"
             @click="dismiss"
           >
-            ✕
+            <AppIcon name="close" class="size-4" />
           </button>
         </div>
       </div>

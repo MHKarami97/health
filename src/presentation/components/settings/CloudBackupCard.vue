@@ -5,6 +5,7 @@ import { toUserMessage } from '@infrastructure/cloud/CloudSyncError'
 import { useCloudSyncStore } from '@application/stores/cloudSyncStore'
 import { useToastStore } from '@application/stores/toastStore'
 import PageCard from '@presentation/components/shared/PageCard.vue'
+import AppIcon from '@presentation/components/shared/AppIcon.vue'
 
 var store = useCloudSyncStore()
 var toastStore = useToastStore()
@@ -127,10 +128,11 @@ async function handleRollback(): Promise<void> {
         v-if="!store.isConnected"
         type="button"
         :disabled="isWorking"
-        class="btn-primary"
+        class="btn-primary inline-flex items-center gap-2"
         @click="handleConnect"
       >
-        🔗 اتصال به Google Drive
+        <AppIcon name="link" class="size-4" />
+        اتصال به Google Drive
       </button>
 
       <template v-else>
@@ -138,28 +140,30 @@ async function handleRollback(): Promise<void> {
           v-if="snapshot.status === 'needs-reconnect' || snapshot.status === 'error'"
           type="button"
           :disabled="isWorking"
-          class="btn-soft"
+          class="btn-soft inline-flex items-center gap-2"
           @click="handleConnect"
         >
-          🔄 اتصال دوباره
+          <AppIcon name="refresh" class="size-4" />
+          اتصال دوباره
         </button>
 
         <button
           v-if="snapshot.decision && snapshot.decision.dismissed"
           type="button"
-          class="btn-soft"
+          class="btn-soft inline-flex items-center gap-2"
           @click="store.reopenDecision()"
         >
-          ☁️ بررسی نسخه‌ی ابری
+          <AppIcon name="cloud" class="size-4" />
+          بررسی نسخه‌ی ابری
         </button>
 
         <button
           type="button"
           :disabled="isWorking || store.isBusy || !!snapshot.decision"
-          class="btn-primary"
+          class="btn-primary inline-flex items-center gap-2"
           @click="handleBackupNow"
         >
-          <span :class="store.isBusy ? 'inline-block animate-spin' : ''">🔄</span>
+          <AppIcon name="refresh" class="size-4" :class="store.isBusy ? 'animate-spin' : ''" />
           پشتیبان‌گیری همین حالا
         </button>
 
@@ -177,13 +181,13 @@ async function handleRollback(): Promise<void> {
     <!-- زیرپنل رمزنگاری سمت کلاینت -->
     <div class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-900/60">
       <div class="flex items-center gap-1.5">
-        <span class="text-base" aria-hidden="true">🔐</span>
+        <AppIcon name="lock" class="size-4 text-slate-600 dark:text-slate-300" />
         <h3 class="text-xs font-bold text-slate-800 dark:text-slate-200">رمزنگاری سرتاسری اختیاری (Zero-Knowledge)</h3>
       </div>
 
       <template v-if="snapshot.encryptionEnabled">
         <div class="flex items-start gap-2 rounded-lg bg-teal-50 p-2.5 text-xs text-teal-800 dark:bg-teal-950/40 dark:text-teal-200">
-          <span class="text-base shrink-0">🛡️</span>
+          <AppIcon name="shield" class="mt-0.5 size-4 shrink-0" />
           <div>
             <strong class="font-bold">رمزنگاری استاندارد AES-GCM ۲۵۶ فعال است.</strong>
             <p class="mt-0.5 text-[11px] leading-relaxed text-teal-700 dark:text-teal-300">
@@ -232,10 +236,11 @@ async function handleRollback(): Promise<void> {
           <button
             type="button"
             :disabled="isWorking || passphrase.length < minLength || passphrase !== passphraseConfirm"
-            class="btn-soft"
+            class="btn-soft inline-flex items-center gap-2"
             @click="handleEnableEncryption"
           >
-            🛡️ فعال‌سازی رمزنگاری
+            <AppIcon name="shield" class="size-4" />
+            فعال‌سازی رمزنگاری
           </button>
         </div>
       </template>
@@ -261,10 +266,11 @@ async function handleRollback(): Promise<void> {
         <button
           type="button"
           :disabled="isWorking"
-          class="btn-soft text-xs"
+          class="btn-soft inline-flex items-center gap-1.5 text-xs"
           @click="handleRollback"
         >
-          ↩️ بازگرداندن نسخه پیش از بازیابی
+          <AppIcon name="undo" class="size-4" />
+          بازگرداندن نسخه پیش از بازیابی
         </button>
       </div>
     </div>

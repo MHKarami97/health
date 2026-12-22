@@ -10,17 +10,19 @@ import MedicationsPanel from '@presentation/components/medical/MedicationsPanel.
 import AppointmentsPanel from '@presentation/components/medical/AppointmentsPanel.vue'
 import DisclaimerBanner from '@presentation/components/shared/DisclaimerBanner.vue'
 import TabBar from '@presentation/components/shared/TabBar.vue'
+import AppIcon from '@presentation/components/shared/AppIcon.vue'
+import type { IconName } from '@presentation/components/shared/icons'
 
 type MedicalTab = 'checkups' | 'file' | 'results' | 'meds' | 'visits'
 
 var store = useAppStore()
 var tab = ref<MedicalTab>('checkups')
-var tabs: { id: MedicalTab; label: string }[] = [
-  { id: 'checkups', label: 'چکاپ' },
-  { id: 'file', label: 'پروندهٔ سلامت' },
-  { id: 'results', label: 'آزمایش و روند' },
-  { id: 'meds', label: 'دارو' },
-  { id: 'visits', label: 'نوبت و واکسن' },
+var tabs: { id: MedicalTab; label: string; icon: IconName }[] = [
+  { id: 'checkups', label: 'چکاپ', icon: 'calendar' },
+  { id: 'file', label: 'پروندهٔ سلامت', icon: 'folder' },
+  { id: 'results', label: 'آزمایش و روند', icon: 'chart' },
+  { id: 'meds', label: 'دارو', icon: 'pill' },
+  { id: 'visits', label: 'نوبت و واکسن', icon: 'syringe' },
 ]
 
 function exportPdf(): void {
@@ -34,7 +36,10 @@ function exportPdf(): void {
   <div class="flex items-center justify-between gap-2">
     <TabBar v-model="tab" :tabs="tabs" />
   </div>
-  <button type="button" class="btn-soft" @click="exportPdf">📄 خروجی PDF برای پزشک</button>
+  <button type="button" class="btn-soft inline-flex items-center justify-center gap-2 self-start" @click="exportPdf">
+    <AppIcon name="file" class="size-4" />
+    خروجی PDF برای پزشک
+  </button>
 
   <CheckupCalendar v-if="tab === 'checkups'" />
   <HealthFilePanel v-else-if="tab === 'file'" />

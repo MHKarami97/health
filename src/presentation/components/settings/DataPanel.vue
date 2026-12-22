@@ -5,6 +5,7 @@ import { ReportBuilder } from '@application/services/ReportBuilder'
 import { JsonBackupService } from '@infrastructure/export/JsonBackupService'
 import { PrintReportService } from '@infrastructure/export/PrintReportService'
 import PageCard from '@presentation/components/shared/PageCard.vue'
+import AppIcon from '@presentation/components/shared/AppIcon.vue'
 import { useAction } from '@presentation/composables/useAction'
 
 var store = useAppStore()
@@ -52,11 +53,23 @@ function reset(): void {
 
 <template>
   <PageCard title="خروجی و پشتیبان">
-    <button type="button" class="btn-primary" @click="exportPdf">📄 خروجی PDF برای پزشک ({{ store.current.profile.name }})</button>
-    <button type="button" class="btn-soft" @click="exportJson">⬇️ خروجی پشتیبان (JSON، همهٔ پروفایل‌ها)</button>
-    <button type="button" class="btn-soft" @click="fileInput?.click()">⬆️ ورود پشتیبان</button>
+    <button type="button" class="btn-primary flex items-center justify-center gap-2" @click="exportPdf">
+      <AppIcon name="file" class="size-4" />
+      خروجی PDF برای پزشک ({{ store.current.profile.name }})
+    </button>
+    <button type="button" class="btn-soft flex items-center justify-center gap-2" @click="exportJson">
+      <AppIcon name="download" class="size-4" />
+      خروجی پشتیبان (JSON، همهٔ پروفایل‌ها)
+    </button>
+    <button type="button" class="btn-soft flex items-center justify-center gap-2" @click="fileInput?.click()">
+      <AppIcon name="upload" class="size-4" />
+      ورود پشتیبان
+    </button>
     <input ref="fileInput" type="file" accept="application/json,.json" class="hidden" @change="importJson" />
     <p class="muted">برای PDF در پنجرهٔ چاپ «Save as PDF» را انتخاب کنید. پشتیبان JSON رمزنگاری نشده است؛ آن را امن نگه دارید.</p>
-    <button type="button" class="btn-danger" @click="reset">پاک کردن همهٔ داده‌ها</button>
+    <button type="button" class="btn-danger flex items-center justify-center gap-2" @click="reset">
+      <AppIcon name="trash" class="size-4" />
+      پاک کردن همهٔ داده‌ها
+    </button>
   </PageCard>
 </template>
