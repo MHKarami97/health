@@ -3,11 +3,16 @@ import { reactive, ref } from 'vue'
 import { useAppStore } from '@application/stores/appStore'
 import PageCard from '@presentation/components/shared/PageCard.vue'
 import AppIcon from '@presentation/components/shared/AppIcon.vue'
+import SelectMenu, { type SelectOption } from '@presentation/components/shared/SelectMenu.vue'
 import { useAction } from '@presentation/composables/useAction'
 
 var store = useAppStore()
 var action = useAction()
 var form = reactive({ name: '', dose: '', kind: 'drug' as 'drug' | 'vitamin' })
+var kindOptions: SelectOption[] = [
+  { value: 'drug', label: 'دارو', icon: 'pill' },
+  { value: 'vitamin', label: 'ویتامین', icon: 'leaf' },
+]
 var times = ref<string[]>(['08:00'])
 var newTime = ref('12:00')
 
@@ -72,7 +77,7 @@ function isTaken(medicationId: string, time: string): boolean {
     <form class="grid gap-2 sm:grid-cols-4" @submit.prevent="add">
       <input v-model="form.name" placeholder="نام" class="sm:col-span-2" />
       <input v-model="form.dose" placeholder="مقدار (مثلاً ۵۰۰ میلی‌گرم)" />
-      <select v-model="form.kind" aria-label="نوع"><option value="drug">دارو</option><option value="vitamin">ویتامین</option></select>
+      <SelectMenu :model-value="form.kind" :options="kindOptions" label="نوع" @update:model-value="form.kind = $event as 'drug' | 'vitamin'" />
       <div class="flex flex-col gap-2 rounded-xl bg-slate-50 p-3 sm:col-span-4 dark:bg-slate-800/60">
         <span class="text-xs text-slate-500 dark:text-slate-400">ساعت‌های مصرف (برای چند دوز در روز، ساعت‌ها را اضافه کنید)</span>
         <div class="flex flex-wrap gap-2">

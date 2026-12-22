@@ -38,6 +38,7 @@ export type IconName =
   | 'heart'
   | 'chevron-right'
   | 'chevron-left'
+  | 'chevron-down'
   | 'undo'
   | 'clock'
   | 'elder'

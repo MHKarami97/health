@@ -62,27 +62,24 @@ function isActive(path: string): boolean {
       <RouterView />
     </main>
 
-    <nav class="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200/80 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur dark:border-slate-800 dark:bg-slate-900/95" aria-label="منوی اصلی">
-      <div class="mx-auto grid max-w-3xl grid-cols-7 px-1 pt-1.5 pb-1">
+    <nav class="fixed inset-x-0 bottom-0 z-30 px-3 pb-[calc(env(safe-area-inset-bottom)+0.5rem)]" aria-label="منوی اصلی">
+      <div class="mx-auto flex max-w-3xl items-center justify-between gap-0.5 rounded-full bg-white/95 p-1.5 shadow-lg shadow-slate-900/5 ring-1 ring-slate-200/80 backdrop-blur dark:bg-slate-900/95 dark:ring-slate-800">
         <RouterLink
           v-for="tab in tabs"
           :key="tab.to"
           :to="tab.to"
-          class="group flex min-w-0 flex-col items-center gap-0.5 rounded-xl py-1 text-[10px] transition sm:text-[11px]"
+          class="group flex min-w-0 items-center justify-center rounded-full text-[11px] transition-all duration-300"
           :class="isActive(tab.to)
-            ? 'font-semibold text-teal-700 dark:text-teal-300'
-            : 'text-slate-500 hover:text-teal-600 dark:text-slate-400 dark:hover:text-teal-300'"
+            ? 'gap-1.5 bg-teal-600 px-3 py-2 font-semibold text-white shadow-md shadow-teal-600/25'
+            : 'size-9 shrink-0 text-slate-500 hover:bg-slate-100 hover:text-teal-600 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-teal-300'"
+          :aria-label="tab.label"
           :aria-current="isActive(tab.to) ? 'page' : undefined"
         >
+          <AppIcon :name="tab.icon" class="size-5 shrink-0" />
           <span
-            class="flex h-8 w-9 items-center justify-center rounded-full transition-all duration-200 sm:w-12"
-            :class="isActive(tab.to)
-              ? 'bg-teal-600 text-white shadow-md shadow-teal-600/25'
-              : 'group-hover:bg-teal-50 dark:group-hover:bg-teal-500/10'"
-          >
-            <AppIcon :name="tab.icon" class="size-[18px] sm:size-5" />
-          </span>
-          <span class="max-w-full truncate">{{ tab.label }}</span>
+            class="overflow-hidden whitespace-nowrap transition-all duration-300"
+            :class="isActive(tab.to) ? 'max-w-24 opacity-100' : 'max-w-0 opacity-0'"
+          >{{ tab.label }}</span>
         </RouterLink>
       </div>
     </nav>

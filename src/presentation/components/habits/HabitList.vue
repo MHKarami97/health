@@ -5,11 +5,16 @@ import { HabitStreak, type HabitScope } from '@domain/health/Habit'
 import { DateOnly } from '@domain/valueObjects/DateOnly'
 import PageCard from '@presentation/components/shared/PageCard.vue'
 import AppIcon from '@presentation/components/shared/AppIcon.vue'
+import SelectMenu, { type SelectOption } from '@presentation/components/shared/SelectMenu.vue'
 import { useAction } from '@presentation/composables/useAction'
 
 var store = useAppStore()
 var action = useAction()
 var form = reactive({ title: '', scope: 'personal' as HabitScope, reminderTime: '' })
+var scopeOptions: SelectOption[] = [
+  { value: 'personal', label: 'شخصی', icon: 'user' },
+  { value: 'shared', label: 'مشترک', icon: 'users' },
+]
 var suggestions = ['مسواک', 'نخ دندان', 'مصرف ۸ لیوان آب', 'کشش صبحگاهی']
 
 function datesOf(habitId: string, profileId: string): string[] {
@@ -60,7 +65,7 @@ async function add(): Promise<void> {
     <form class="grid gap-2 sm:grid-cols-4" @submit.prevent="add">
       <input v-model="form.title" placeholder="عنوان عادت" class="sm:col-span-2" maxlength="60" />
       <input v-model="form.reminderTime" type="time" aria-label="ساعت یادآور" />
-      <select v-model="form.scope" aria-label="نوع عادت"><option value="personal">شخصی</option><option value="shared">مشترک</option></select>
+      <SelectMenu :model-value="form.scope" :options="scopeOptions" label="نوع عادت" @update:model-value="form.scope = $event as HabitScope" />
       <button type="submit" class="btn-primary sm:col-span-4">افزودن عادت</button>
     </form>
   </PageCard>

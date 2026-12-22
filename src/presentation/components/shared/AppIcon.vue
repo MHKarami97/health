@@ -300,6 +300,10 @@ var gearAngles = [0, 45, 90, 135, 180, 225, 270, 315]
       <path d="m14.5 6-6 6 6 6" />
     </template>
 
+    <template v-else-if="name === 'chevron-down'">
+      <path d="m6 9.5 6 6 6-6" />
+    </template>
+
     <template v-else-if="name === 'undo'">
       <path d="M8.8 7.2 5 11l3.8 3.8" />
       <path d="M5 11h9.3a4.7 4.7 0 0 1 0 9.4H11" />

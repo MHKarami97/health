@@ -9,6 +9,7 @@ import { useCloudSyncStore } from '@application/stores/cloudSyncStore'
 import { ReminderService } from '@application/services/ReminderService'
 import LockScreen from '@presentation/components/lock/LockScreen.vue'
 import ToastHost from '@presentation/components/shared/ToastHost.vue'
+import PwaUpdatePrompt from '@presentation/components/shared/PwaUpdatePrompt.vue'
 import SyncFailedBar from '@presentation/components/common/SyncFailedBar.vue'
 import CloudConflictModal from '@presentation/components/cloud/CloudConflictModal.vue'
 import { useAutoLock } from '@presentation/composables/useAutoLock'
@@ -34,6 +35,7 @@ onBeforeUnmount(() => {
   <LockScreen v-if="lockStore.isLocked" />
   <RouterView v-else />
   <ToastHost />
+  <PwaUpdatePrompt />
   <SyncFailedBar />
   <CloudConflictModal />
 </template>
