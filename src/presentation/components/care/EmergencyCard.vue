@@ -9,9 +9,17 @@ var store = useAppStore()
 var profile = computed(() => store.current.profile)
 var healthFile = computed(() => store.current.healthFile)
 var age = computed(() => {
-  if (!profile.value.birthYear) return null
-  var diff = new Date().getFullYear() - profile.value.birthYear
-  return diff >= 0 && diff <= 130 ? diff : null
+  var iso = profile.value.birthDate
+  var birthYear = iso ? Number(iso.slice(0, 4)) : profile.value.birthYear
+  if (!birthYear) return null
+  var now = new Date()
+  var years = now.getFullYear() - birthYear
+  if (iso) {
+    var birthMonth = Number(iso.slice(5, 7))
+    var birthDay = Number(iso.slice(8, 10))
+    if (now.getMonth() + 1 < birthMonth || (now.getMonth() + 1 === birthMonth && now.getDate() < birthDay)) years -= 1
+  }
+  return years >= 0 && years <= 130 ? years : null
 })
 var contacts = computed(() => healthFile.value.emergencyContacts)
 var doctors = computed(() => healthFile.value.doctors.filter((item) => item.phone))

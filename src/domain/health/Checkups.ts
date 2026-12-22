@@ -92,7 +92,17 @@ export class CheckupPlanner {
   }
 
   private age(): number | null {
-    return this.profile.birthYear ? this.today.toDate().getFullYear() - this.profile.birthYear : null
+    var iso = this.profile.birthDate
+    var birthYear = iso ? Number(iso.slice(0, 4)) : this.profile.birthYear
+    if (!birthYear) return null
+    var today = this.today.toDate()
+    var years = today.getFullYear() - birthYear
+    if (iso) {
+      var birthMonth = Number(iso.slice(5, 7))
+      var birthDay = Number(iso.slice(8, 10))
+      if (today.getMonth() + 1 < birthMonth || (today.getMonth() + 1 === birthMonth && today.getDate() < birthDay)) years -= 1
+    }
+    return years >= 0 && years <= 130 ? years : null
   }
 
   private evaluate(definition: CheckupDefinition): CheckupView {

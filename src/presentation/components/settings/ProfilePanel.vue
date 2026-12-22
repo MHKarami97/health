@@ -4,6 +4,7 @@ import { useAppStore } from '@application/stores/appStore'
 import { PROFILE_ROLES, type Profile, type ProfileRole, type Sex } from '@domain/health/Profile'
 import PageCard from '@presentation/components/shared/PageCard.vue'
 import SelectMenu, { type SelectOption } from '@presentation/components/shared/SelectMenu.vue'
+import PersianDatePicker from '@presentation/components/shared/PersianDatePicker.vue'
 import AppIcon from '@presentation/components/shared/AppIcon.vue'
 import type { IconName } from '@presentation/components/shared/icons'
 import { useAction } from '@presentation/composables/useAction'
@@ -12,6 +13,8 @@ var store = useAppStore()
 var action = useAction()
 var newName = ref('')
 var newRole = ref<ProfileRole | ''>('')
+var newSex = ref<Sex>('unspecified')
+var newBirthDate = ref('')
 
 var roleOptions: SelectOption[] = (Object.keys(PROFILE_ROLES) as ProfileRole[]).map((role) => ({
   value: role,
@@ -30,6 +33,14 @@ function roleIcon(role: ProfileRole): IconName {
   return role === 'elderly' ? 'elder' : role === 'child' ? 'baby' : 'user'
 }
 
+function yearOf(iso: string): number | null {
+  return iso ? Number(iso.slice(0, 4)) : null
+}
+
+function setBirthDate(id: string, iso: string): void {
+  store.updateProfileById(id, { birthDate: iso || null, birthYear: yearOf(iso) })
+}
+
 function removeProfile(profile: Profile): void {
   if (!confirm(`پروفایل «${profile.name}» و همهٔ داده‌هایش حذف شود؟`)) return
   void action.run(() => store.removeProfile(profile.id), 'پروفایل حذف شد')
@@ -38,14 +49,19 @@ function removeProfile(profile: Profile): void {
 async function addProfile(): Promise<void> {
   var name = newName.value.trim()
   var role = newRole.value
+  var sex = newSex.value
+  var birthDate = newBirthDate.value
   var ok = await action.run(() => {
     if (!name) throw new Error('نام پروفایل را وارد کنید')
     if (!role) throw new Error('نقش پروفایل را انتخاب کنید')
     store.addProfile(name, role)
+    store.updateProfile({ sex, birthDate: birthDate || null, birthYear: yearOf(birthDate) })
   }, 'پروفایل اضافه شد')
   if (ok) {
     newName.value = ''
     newRole.value = ''
+    newSex.value = 'unspecified'
+    newBirthDate.value = ''
   }
 }
 </script>
@@ -93,16 +109,13 @@ async function addProfile(): Promise<void> {
         </label>
 
         <div class="grid gap-3 sm:grid-cols-2">
-          <label class="field">سال تولد (میلادی)
-            <input
-              type="number"
-              min="1900"
-              max="2100"
-              inputmode="numeric"
-              :value="profile.birthYear ?? ''"
-              @change="store.updateProfileById(profile.id, { birthYear: Number(($event.target as HTMLInputElement).value) || null })"
+          <div class="field">تاریخ تولد (شمسی)
+            <PersianDatePicker
+              :model-value="profile.birthDate ?? ''"
+              label="تاریخ تولد"
+              @update:model-value="setBirthDate(profile.id, $event)"
             />
-          </label>
+          </div>
           <div class="field">نقش پروفایل
             <SelectMenu
               :model-value="profile.role"
@@ -128,19 +141,36 @@ async function addProfile(): Promise<void> {
         <AppIcon name="plus" class="size-4 text-teal-600 dark:text-teal-300" />
         افزودن پروفایل جدید
       </p>
-      <div class="grid gap-2 sm:grid-cols-[1fr_10rem_auto]">
-        <input v-model="newName" placeholder="نام (مثلاً مادرم یا فرزندم)" maxlength="30" />
-        <SelectMenu
-          :model-value="newRole"
-          :options="roleOptions"
-          label="نقش پروفایل جدید"
-          @update:model-value="newRole = $event as ProfileRole"
-        />
-        <button type="submit" class="btn-primary inline-flex shrink-0 items-center justify-center gap-2">
-          <AppIcon name="plus" class="size-4" />
-          افزودن
-        </button>
+      <input v-model="newName" placeholder="نام (مثلاً مادرم یا فرزندم)" maxlength="30" />
+      <div class="grid gap-2 sm:grid-cols-2">
+        <div class="field">نقش پروفایل
+          <SelectMenu
+            :model-value="newRole"
+            :options="roleOptions"
+            label="نقش پروفایل جدید"
+            @update:model-value="newRole = $event as ProfileRole"
+          />
+        </div>
+        <div class="field">جنسیت
+          <SelectMenu
+            :model-value="newSex"
+            :options="sexOptions"
+            label="جنسیت"
+            @update:model-value="newSex = $event as Sex"
+          />
+        </div>
+        <div class="field sm:col-span-2">تاریخ تولد (شمسی)
+          <PersianDatePicker
+            :model-value="newBirthDate"
+            label="تاریخ تولد"
+            @update:model-value="newBirthDate = $event"
+          />
+        </div>
       </div>
+      <button type="submit" class="btn-primary inline-flex items-center justify-center gap-2">
+        <AppIcon name="plus" class="size-4" />
+        افزودن
+      </button>
     </form>
   </PageCard>
 </template>

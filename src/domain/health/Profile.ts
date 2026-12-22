@@ -16,6 +16,8 @@ export interface Profile {
   name: string
   sex: Sex
   birthYear: number | null
+  /** Gregorian ISO birth date chosen from a Jalali (شمسی) date picker. */
+  birthDate: string | null
   role: ProfileRole
 }
 

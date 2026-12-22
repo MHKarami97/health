@@ -48,7 +48,7 @@ export interface AppData {
 }
 
 export var createProfileData = (id: string, name: string, role: ProfileRole = 'adult'): ProfileData => ({
-  profile: { id, name, sex: 'unspecified', birthYear: null, role: normalizeProfileRole(role) },
+  profile: { id, name, sex: 'unspecified', birthYear: null, birthDate: null, role: normalizeProfileRole(role) },
   settings: { ...DEFAULT_SETTINGS },
   goals: { ...DEFAULT_GOALS },
   healthFile: { ...DEFAULT_HEALTH_FILE, doctors: [], emergencyContacts: [] },
