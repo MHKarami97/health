@@ -14,6 +14,7 @@ var tabs: { to: string; label: string; icon: IconName }[] = [
   { to: '/nutrition', label: 'تغذیه', icon: 'apple' },
   { to: '/activity', label: 'فعالیت', icon: 'activity' },
   { to: '/medical', label: 'پزشکی', icon: 'medical' },
+  { to: '/care', label: 'مراقبت', icon: 'heart' },
   { to: '/habits', label: 'عادت‌ها', icon: 'check-circle' },
   { to: '/together', label: 'مشترک', icon: 'users' },
 ]
@@ -62,7 +63,7 @@ function isActive(path: string): boolean {
     </main>
 
     <nav class="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200/80 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur dark:border-slate-800 dark:bg-slate-900/95" aria-label="منوی اصلی">
-      <div class="mx-auto grid max-w-3xl grid-cols-6 px-1.5 pt-1.5 pb-1">
+      <div class="mx-auto grid max-w-3xl grid-cols-7 px-1 pt-1.5 pb-1">
         <RouterLink
           v-for="tab in tabs"
           :key="tab.to"
@@ -74,7 +75,7 @@ function isActive(path: string): boolean {
           :aria-current="isActive(tab.to) ? 'page' : undefined"
         >
           <span
-            class="flex h-8 w-12 items-center justify-center rounded-full transition-all duration-200"
+            class="flex h-8 w-9 items-center justify-center rounded-full transition-all duration-200 sm:w-12"
             :class="isActive(tab.to)
               ? 'bg-teal-600 text-white shadow-md shadow-teal-600/25'
               : 'group-hover:bg-teal-50 dark:group-hover:bg-teal-500/10'"

@@ -10,7 +10,7 @@ import { ActivityCalculator, type ActivityKind } from '@domain/health/ActivityLo
 import type { AppointmentKind, MeasurementType } from '@domain/health/Medical'
 import { MEASUREMENT_UNITS } from '@domain/health/Medical'
 import type { HealthGoals } from '@domain/health/Goals'
-import type { HealthFile, Profile, ProfileSettings } from '@domain/health/Profile'
+import type { HealthFile, Profile, ProfileRole, ProfileSettings } from '@domain/health/Profile'
 import { CheckupPlanner, type CheckupId } from '@domain/health/Checkups'
 import type { DailyCheckIn, Habit, HabitScope } from '@domain/health/Habit'
 import type { Challenge, ChallengeKind, ProfileActivityFacts } from '@domain/health/Challenge'
@@ -112,9 +112,9 @@ export var useAppStore = defineStore('app', () => {
   }
 
   // ---------- profiles ----------
-  function addProfile(name: string): void {
+  function addProfile(name: string, role: ProfileRole = 'adult'): void {
     var id = newId()
-    data.value.profiles[id] = createProfileData(id, name.trim() || 'پروفایل جدید')
+    data.value.profiles[id] = createProfileData(id, name.trim() || 'پروفایل جدید', role)
     data.value.activeProfileId = id
   }
 
@@ -177,17 +177,21 @@ export var useAppStore = defineStore('app', () => {
     current.value.measurements = current.value.measurements.filter((item) => item.id !== id)
   }
 
-  function addMedication(name: string, dose: string, kind: 'drug' | 'vitamin', time: string): void {
+  function addMedication(name: string, dose: string, kind: 'drug' | 'vitamin', times: string[]): void {
     if (!name.trim()) throw new Error('نام دارو را وارد کنید')
-    current.value.medications.push({ id: newId(), name: name.trim(), dose: dose.trim(), kind, time, takenDates: [] })
+    var cleanTimes = Array.from(new Set(times.filter((time) => /^\d{2}:\d{2}$/.test(time)))).sort()
+    if (cleanTimes.length === 0) throw new Error('حداقل یک ساعت مصرف را وارد کنید')
+    current.value.medications.push({ id: newId(), name: name.trim(), dose: dose.trim(), kind, times: cleanTimes, taken: {} })
   }
 
-  function toggleMedicationTaken(id: string): void {
+  function toggleMedicationTaken(id: string, time: string): void {
     var item = current.value.medications.find((medication) => medication.id === id)
-    if (!item) return
-    item.takenDates = item.takenDates.includes(todayKey.value)
-      ? item.takenDates.filter((date) => date !== todayKey.value)
-      : [...item.takenDates, todayKey.value]
+    if (!item || !item.times.includes(time)) return
+    var date = todayKey.value
+    var takenToday = item.taken[date] ?? []
+    var next = takenToday.includes(time) ? takenToday.filter((slot) => slot !== time) : [...takenToday, time]
+    if (next.length) item.taken[date] = item.times.filter((slot) => next.includes(slot))
+    else delete item.taken[date]
   }
 
   function removeMedication(id: string): void {
@@ -221,7 +225,7 @@ export var useAppStore = defineStore('app', () => {
     current.value.checkups[id].intervalMonths = Math.max(1, Math.round(months))
   }
 
-  function updateHealthFile(file: Omit<HealthFile, 'doctors'>): void {
+  function updateHealthFile(file: Omit<HealthFile, 'doctors' | 'emergencyContacts'>): void {
     Object.assign(current.value.healthFile, file)
   }
 
@@ -232,6 +236,15 @@ export var useAppStore = defineStore('app', () => {
 
   function removeDoctor(id: string): void {
     current.value.healthFile.doctors = current.value.healthFile.doctors.filter((item) => item.id !== id)
+  }
+
+  function addEmergencyContact(name: string, relation: string, phone: string): void {
+    if (!name.trim() || !phone.trim()) throw new Error('نام و شمارهٔ تماس اضطراری را وارد کنید')
+    current.value.healthFile.emergencyContacts.push({ id: newId(), name: name.trim(), relation: relation.trim(), phone: phone.trim() })
+  }
+
+  function removeEmergencyContact(id: string): void {
+    current.value.healthFile.emergencyContacts = current.value.healthFile.emergencyContacts.filter((item) => item.id !== id)
   }
 
   // ---------- habits and check-in ----------
@@ -328,6 +341,7 @@ export var useAppStore = defineStore('app', () => {
     addMeal, removeMeal, addDrink, addActivity, removeActivity, addMeasurement, removeMeasurement,
     addMedication, toggleMedicationTaken, removeMedication, addAppointment, removeAppointment,
     addVaccine, removeVaccine, markCheckupDone, setCheckupInterval, updateHealthFile, addDoctor, removeDoctor,
+    addEmergencyContact, removeEmergencyContact,
     addHabit, toggleHabit, removeHabit, saveCheckIn, setMeal, addShopping, toggleShopping, removeShopping,
     addChallenge, toggleChallengeToday, removeChallenge, setSleepGoal, replaceAll, resetAll, flush,
   }

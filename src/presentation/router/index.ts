@@ -50,6 +50,15 @@ var router = createRouter({
           },
         },
         {
+          path: 'care',
+          name: 'care',
+          component: () => import('@presentation/views/CareView.vue'),
+          meta: {
+            title: 'مراقبت از سالمند و کودک | سلامت',
+            description: 'مدیریت پروفایل سالمند و کودک، کارت اضطراری، داروها، نوبت‌ها، واکسن‌ها و روند رشد روی همین دستگاه.',
+          },
+        },
+        {
           path: 'habits',
           name: 'habits',
           component: () => import('@presentation/views/HabitsView.vue'),

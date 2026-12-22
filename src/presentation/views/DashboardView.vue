@@ -15,7 +15,14 @@ var store = useAppStore()
 var goals = computed(() => store.current.goals)
 var aerobicPercent = computed(() => ActivityCalculator.percent(store.activitySummary.aerobicEquivalent, goals.value.weeklyAerobicMinutes))
 var strengthPercent = computed(() => ActivityCalculator.percent(store.activitySummary.strengthDays, goals.value.strengthDays))
-var pendingMedications = computed(() => store.current.medications.filter((item) => !item.takenDates.includes(store.todayKey)))
+var pendingMedications = computed(() =>
+  store.current.medications.flatMap((item) => {
+    var taken = item.taken[store.todayKey] ?? []
+    return item.times
+      .filter((time) => !taken.includes(time))
+      .map((time) => ({ medication: item, time }))
+  }),
+)
 var nextAppointment = computed(() => store.current.appointments.find((item) => item.date >= store.todayKey) ?? null)
 var attentionCheckups = computed(() => store.checkupViews.filter((item) => item.status === 'overdue' || item.status === 'soon' || item.status === 'never'))
 var todayHasCheckIn = computed(() => store.current.checkIns.some((item) => item.date === store.todayKey))
@@ -60,9 +67,9 @@ function streak(habitId: string): number {
 
   <PageCard v-if="pendingMedications.length || nextAppointment || attentionCheckups.length" title="پیگیری پزشکی">
     <ul class="flex flex-col gap-2 text-sm">
-      <li v-for="item in pendingMedications" :key="item.id" class="flex items-center justify-between gap-2">
-        <span class="inline-flex items-center gap-2"><AppIcon name="pill" class="size-4 text-teal-600 dark:text-teal-300" />{{ item.name }} ({{ item.time }})</span>
-        <button type="button" class="chip-off" @click="store.toggleMedicationTaken(item.id)">مصرف شد</button>
+      <li v-for="item in pendingMedications" :key="`${item.medication.id}-${item.time}`" class="flex items-center justify-between gap-2">
+        <span class="inline-flex items-center gap-2"><AppIcon name="pill" class="size-4 shrink-0 text-teal-600 dark:text-teal-300" />{{ item.medication.name }} <span class="muted" dir="ltr">{{ item.time }}</span></span>
+        <button type="button" class="chip-off shrink-0" @click="store.toggleMedicationTaken(item.medication.id, item.time)">مصرف شد</button>
       </li>
       <li v-if="nextAppointment" class="flex items-center gap-2">
         <AppIcon name="calendar" class="size-4 text-teal-600 dark:text-teal-300" />

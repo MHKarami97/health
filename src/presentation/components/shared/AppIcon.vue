@@ -222,6 +222,31 @@ var gearAngles = [0, 45, 90, 135, 180, 225, 270, 315]
       <circle cx="12" cy="16.4" r="1" fill="currentColor" stroke="none" />
     </template>
 
+    <template v-else-if="name === 'elder'">
+      <circle cx="9.2" cy="6.8" r="3" fill="currentColor" stroke="none" opacity=".14" />
+      <circle cx="9.2" cy="6.8" r="3" />
+      <path d="M4 20c.2-4.4 2.1-7 5.2-7 2.1 0 3.7.9 4.7 2.5" />
+      <path d="M12.6 15.2 16 13" />
+      <path d="M17.4 5.6v11.2a2.1 2.1 0 0 0 4.2 0" />
+    </template>
+
+    <template v-else-if="name === 'baby'">
+      <circle cx="12" cy="8" r="3.4" fill="currentColor" stroke="none" opacity=".14" />
+      <path d="M5.2 20c0-3.8 2.8-6.4 6.8-6.4s6.8 2.6 6.8 6.4Z" fill="currentColor" stroke="none" opacity=".14" />
+      <circle cx="12" cy="8" r="3.4" />
+      <path d="M5.2 20c0-3.8 2.8-6.4 6.8-6.4s6.8 2.6 6.8 6.4" />
+      <path d="M12 4.5c.1-1.2 1-2 2.3-2.1" />
+    </template>
+
+    <template v-else-if="name === 'phone'">
+      <path d="M6.6 3.8h2.8l1.5 3.7-1.9 1.5a11.4 11.4 0 0 0 5.9 5.9l1.5-1.9 3.7 1.5v2.8a1.9 1.9 0 0 1-2.1 1.9C10.8 18.4 5.6 13.2 4.7 5.9A1.9 1.9 0 0 1 6.6 3.8Z" fill="currentColor" stroke="none" opacity=".14" />
+      <path d="M6.6 3.8h2.8l1.5 3.7-1.9 1.5a11.4 11.4 0 0 0 5.9 5.9l1.5-1.9 3.7 1.5v2.8a1.9 1.9 0 0 1-2.1 1.9C10.8 18.4 5.6 13.2 4.7 5.9A1.9 1.9 0 0 1 6.6 3.8Z" />
+    </template>
+
+    <template v-else-if="name === 'plus'">
+      <path d="M12 5.5v13M5.5 12h13" />
+    </template>
+
     <template v-else-if="name === 'close'">
       <path d="m6.5 6.5 11 11M17.5 6.5l-11 11" />
     </template>

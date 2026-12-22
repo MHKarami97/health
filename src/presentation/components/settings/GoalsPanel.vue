@@ -53,7 +53,7 @@ async function toggle(key: FlagKey, value: boolean): Promise<void> {
 }
 
 var toggles = [
-  { key: 'trackBody' as const, label: 'ثبت وزن و دور کمر', hint: 'پیش‌فرض خاموش. برای بعضی افراد، پایش عدد می‌تواند آسیب‌زا باشد.' },
+  { key: 'trackBody' as const, label: 'ثبت وزن، قد و دور کمر', hint: 'پیش‌فرض خاموش. برای بعضی افراد، پایش عدد می‌تواند آسیب‌زا باشد. بخش رشد کودک همیشه فعال است.' },
   { key: 'trackCalories' as const, label: 'ثبت کالری وعده‌ها', hint: 'پیش‌فرض خاموش. ثبت سریع بدون کالری همیشه در دسترس است.' },
 ]
 </script>
@@ -83,7 +83,7 @@ var toggles = [
     </label>
     <label class="flex items-start gap-3 rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
       <input type="checkbox" class="mt-1 size-4" :checked="settings.remindersEnabled" @change="toggle('remindersEnabled', ($event.target as HTMLInputElement).checked)" />
-      <span><span class="text-sm">یادآورها (دارو، نوبت، واکسن، عادت‌ها)</span><span class="muted block">فقط وقتی برنامه باز است کار می‌کند. برای اعلان سیستم، اجازهٔ اعلان لازم است.</span></span>
+      <span><span class="text-sm">یادآورها (دارو، نوبت، واکسن، عادت‌ها)</span><span class="muted block">برای هر پروفایل که این گزینه را روشن کرده باشد جداگانه کار می‌کند و نام پروفایل در یادآور می‌آید. فقط وقتی برنامه باز است کار می‌کند. برای اعلان سیستم، اجازهٔ اعلان لازم است.</span></span>
     </label>
   </PageCard>
 </template>

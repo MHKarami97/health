@@ -1,8 +1,11 @@
 import { DEFAULT_GOALS, type HealthGoals } from './Goals'
-import { DEFAULT_HEALTH_FILE, DEFAULT_SETTINGS, type HealthFile, type Profile, type ProfileSettings } from './Profile'
+import {
+  DEFAULT_HEALTH_FILE, DEFAULT_SETTINGS, normalizeProfileRole,
+  type HealthFile, type Profile, type ProfileRole, type ProfileSettings,
+} from './Profile'
 import type { NutritionLog, DrinkLog, MealType } from './NutritionLog'
 import type { ActivityLog } from './ActivityLog'
-import type { Appointment, Measurement, Medication, Vaccine } from './Medical'
+import { normalizeMedication, type Appointment, type Measurement, type Medication, type Vaccine } from './Medical'
 import type { DailyCheckIn, Habit } from './Habit'
 import type { Challenge } from './Challenge'
 import { defaultCheckupRecords, type CheckupId, type CheckupRecord } from './Checkups'
@@ -44,11 +47,11 @@ export interface AppData {
   shared: SharedData
 }
 
-export var createProfileData = (id: string, name: string): ProfileData => ({
-  profile: { id, name, sex: 'unspecified', birthYear: null },
+export var createProfileData = (id: string, name: string, role: ProfileRole = 'adult'): ProfileData => ({
+  profile: { id, name, sex: 'unspecified', birthYear: null, role: normalizeProfileRole(role) },
   settings: { ...DEFAULT_SETTINGS },
   goals: { ...DEFAULT_GOALS },
-  healthFile: { ...DEFAULT_HEALTH_FILE, doctors: [] },
+  healthFile: { ...DEFAULT_HEALTH_FILE, doctors: [], emergencyContacts: [] },
   nutritionLogs: [],
   drinkLogs: [],
   activityLogs: [],
@@ -86,13 +89,20 @@ export var normalizeAppData = (raw: Partial<AppData> | null | undefined): AppDat
   var profiles: Record<string, ProfileData> = {}
   Object.entries(raw.profiles).forEach(([id, data]) => {
     var fresh = createProfileData(id, data?.profile?.name ?? 'پروفایل')
+    var rawFile = data?.healthFile
     profiles[id] = {
       ...fresh,
       ...data,
-      profile: { ...fresh.profile, ...data?.profile, id },
+      profile: { ...fresh.profile, ...data?.profile, id, role: normalizeProfileRole(data?.profile?.role) },
       settings: { ...fresh.settings, ...data?.settings },
       goals: { ...fresh.goals, ...data?.goals },
-      healthFile: { ...fresh.healthFile, ...data?.healthFile },
+      healthFile: {
+        ...fresh.healthFile,
+        ...rawFile,
+        doctors: Array.isArray(rawFile?.doctors) ? rawFile.doctors : [],
+        emergencyContacts: Array.isArray(rawFile?.emergencyContacts) ? rawFile.emergencyContacts : [],
+      },
+      medications: Array.isArray(data?.medications) ? data.medications.map(normalizeMedication) : [],
       checkups: { ...fresh.checkups, ...data?.checkups },
     }
   })
@@ -111,6 +121,34 @@ export var mergeAppData = (current: AppData, incoming: AppData): AppData => {
     var map = new Map<string, T>()
     curList.forEach((item) => map.set(item.id, item))
     incList.forEach((item) => map.set(item.id, item))
+    return Array.from(map.values())
+  }
+
+  var cloneMedication = (item: Medication): Medication => ({
+    ...item,
+    times: [...item.times],
+    taken: Object.fromEntries(Object.entries(item.taken).map(([date, slots]) => [date, [...slots]])),
+  })
+
+  var mergeMedications = (curList: Medication[], incList: Medication[]): Medication[] => {
+    var map = new Map<string, Medication>()
+    curList.forEach((item) => map.set(item.id, cloneMedication(item)))
+    incList.forEach((item) => {
+      var existing = map.get(item.id)
+      if (!existing) {
+        map.set(item.id, cloneMedication(item))
+        return
+      }
+      var existingItem = existing
+      var times = Array.from(new Set([...existingItem.times, ...item.times])).sort()
+      var dates = new Set([...Object.keys(existingItem.taken), ...Object.keys(item.taken)])
+      var taken: Record<string, string[]> = {}
+      dates.forEach((date) => {
+        var slots = times.filter((slot) => (existingItem.taken[date] ?? []).includes(slot) || (item.taken[date] ?? []).includes(slot))
+        if (slots.length) taken[date] = slots
+      })
+      map.set(item.id, { ...existingItem, ...item, times, taken })
+    })
     return Array.from(map.values())
   }
 
@@ -168,12 +206,13 @@ export var mergeAppData = (current: AppData, incoming: AppData): AppData => {
         ...cur.healthFile,
         ...incProfileData.healthFile,
         doctors: mergeById(cur.healthFile.doctors || [], incProfileData.healthFile.doctors || []),
+        emergencyContacts: mergeById(cur.healthFile.emergencyContacts || [], incProfileData.healthFile.emergencyContacts || []),
       },
       nutritionLogs: mergeById(cur.nutritionLogs, incProfileData.nutritionLogs),
       drinkLogs: Array.from(drinkMap.values()),
       activityLogs: mergeById(cur.activityLogs, incProfileData.activityLogs),
       measurements: mergeById(cur.measurements, incProfileData.measurements),
-      medications: mergeById(cur.medications, incProfileData.medications),
+      medications: mergeMedications(cur.medications, incProfileData.medications),
       appointments: mergeById(cur.appointments, incProfileData.appointments),
       vaccines: mergeById(cur.vaccines, incProfileData.vaccines),
       checkups: mergedCheckups,

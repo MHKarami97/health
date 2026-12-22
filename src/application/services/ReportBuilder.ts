@@ -43,9 +43,13 @@ export class ReportBuilder {
       <table><thead><tr><th>نام</th><th>تخصص</th><th>تلفن</th></tr></thead>
       <tbody>${rows(file.doctors.map((d) => [d.name, d.specialty, d.phone]))}</tbody></table>
 
+      <h2>تماس‌های اضطراری</h2>
+      <table><thead><tr><th>نام</th><th>نسبت</th><th>تلفن</th></tr></thead>
+      <tbody>${rows((file.emergencyContacts || []).map((c) => [c.name, c.relation, c.phone]))}</tbody></table>
+
       <h2>داروها و ویتامین‌ها</h2>
-      <table><thead><tr><th>نام</th><th>مقدار</th><th>نوع</th><th>ساعت</th></tr></thead>
-      <tbody>${rows(data.medications.map((m) => [m.name, m.dose, m.kind === 'drug' ? 'دارو' : 'ویتامین', m.time]))}</tbody></table>
+      <table><thead><tr><th>نام</th><th>مقدار</th><th>نوع</th><th>ساعت‌ها</th></tr></thead>
+      <tbody>${rows(data.medications.map((m) => [m.name, m.dose, m.kind === 'drug' ? 'دارو' : 'ویتامین', m.times.join('، ')]))}</tbody></table>
 
       <h2>نتایج آزمایش و اندازه‌گیری‌ها</h2>
       <table><thead><tr><th>تاریخ</th><th>مورد</th><th>مقدار</th></tr></thead><tbody>${rows(measurements)}</tbody></table>

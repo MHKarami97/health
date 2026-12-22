@@ -40,3 +40,7 @@ export type IconName =
   | 'chevron-left'
   | 'undo'
   | 'clock'
+  | 'elder'
+  | 'baby'
+  | 'phone'
+  | 'plus'
