@@ -1,16 +1,17 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useAppStore } from '@application/stores/appStore'
-import { PROFILE_ROLES, type ProfileRole, type Sex } from '@domain/health/Profile'
+import { PROFILE_ROLES, type Profile, type ProfileRole, type Sex } from '@domain/health/Profile'
 import PageCard from '@presentation/components/shared/PageCard.vue'
 import SelectMenu, { type SelectOption } from '@presentation/components/shared/SelectMenu.vue'
 import AppIcon from '@presentation/components/shared/AppIcon.vue'
+import type { IconName } from '@presentation/components/shared/icons'
 import { useAction } from '@presentation/composables/useAction'
 
 var store = useAppStore()
 var action = useAction()
 var newName = ref('')
-var newRole = ref<ProfileRole>('adult')
+var newRole = ref<ProfileRole | ''>('')
 
 var roleOptions: SelectOption[] = (Object.keys(PROFILE_ROLES) as ProfileRole[]).map((role) => ({
   value: role,
@@ -25,73 +26,121 @@ var sexOptions: SelectOption[] = [
   { value: 'female', label: 'زن', icon: 'user' },
 ]
 
-function removeCurrent(): void {
-  if (!confirm(`پروفایل «${store.current.profile.name}» و همهٔ داده‌هایش حذف شود؟`)) return
-  void action.run(() => store.removeProfile(store.current.profile.id), 'پروفایل حذف شد')
+function roleIcon(role: ProfileRole): IconName {
+  return role === 'elderly' ? 'elder' : role === 'child' ? 'baby' : 'user'
 }
 
-function addProfile(): void {
-  store.addProfile(newName.value, newRole.value)
-  newName.value = ''
-  newRole.value = 'adult'
+function removeProfile(profile: Profile): void {
+  if (!confirm(`پروفایل «${profile.name}» و همهٔ داده‌هایش حذف شود؟`)) return
+  void action.run(() => store.removeProfile(profile.id), 'پروفایل حذف شد')
+}
+
+async function addProfile(): Promise<void> {
+  var name = newName.value.trim()
+  var role = newRole.value
+  var ok = await action.run(() => {
+    if (!name) throw new Error('نام پروفایل را وارد کنید')
+    if (!role) throw new Error('نقش پروفایل را انتخاب کنید')
+    store.addProfile(name, role)
+  }, 'پروفایل اضافه شد')
+  if (ok) {
+    newName.value = ''
+    newRole.value = ''
+  }
 }
 </script>
 
 <template>
-  <PageCard title="پروفایل">
-    <p class="muted">هر پروفایل جداگانه روی همین دستگاه ذخیره می‌شود. نقش پروفایل بخش مراقبت (سالمند یا کودک) را فعال می‌کند.</p>
+  <PageCard title="پروفایل‌ها">
+    <p class="muted">هر پروفایل جداگانه روی همین دستگاه ذخیره می‌شود. نقش پروفایل بخش مراقبت (سالمند یا کودک) را فعال می‌کند. برای ویرایش هر پروفایل، فیلدهای همان کارت را تغییر دهید.</p>
 
-    <label class="field">نام
-      <input
-        :value="store.current.profile.name"
-        maxlength="30"
-        @change="store.updateProfile({ name: ($event.target as HTMLInputElement).value.trim() || store.current.profile.name })"
-      />
-    </label>
+    <ul class="flex flex-col gap-3">
+      <li
+        v-for="profile in store.profiles"
+        :key="profile.id"
+        class="flex flex-col gap-3 rounded-2xl bg-slate-50 p-3 ring-1 dark:bg-slate-800/60"
+        :class="profile.id === store.data.activeProfileId ? 'ring-teal-300 dark:ring-teal-500/40' : 'ring-slate-200 dark:ring-slate-700'"
+      >
+        <div class="flex items-center justify-between gap-2">
+          <span class="flex min-w-0 items-center gap-2 text-sm font-semibold">
+            <AppIcon :name="roleIcon(profile.role)" class="size-4 shrink-0 text-teal-600 dark:text-teal-300" />
+            <span class="truncate">{{ profile.name }}</span>
+            <span v-if="profile.id === store.data.activeProfileId" class="shrink-0 rounded-full bg-teal-600 px-2 py-0.5 text-[10px] text-white">فعال</span>
+          </span>
+          <span class="flex shrink-0 items-center gap-2">
+            <button
+              v-if="profile.id !== store.data.activeProfileId"
+              type="button"
+              class="chip-off"
+              @click="store.setActiveProfile(profile.id)"
+            >فعال شود</button>
+            <button
+              v-if="store.profiles.length > 1"
+              type="button"
+              class="text-xs text-rose-500"
+              :aria-label="`حذف ${profile.name}`"
+              @click="removeProfile(profile)"
+            >حذف</button>
+          </span>
+        </div>
 
-    <div class="grid gap-3 sm:grid-cols-2">
-      <label class="field">سال تولد (میلادی)
-        <input
-          type="number"
-          min="1900"
-          max="2100"
-          inputmode="numeric"
-          :value="store.current.profile.birthYear ?? ''"
-          @change="store.updateProfile({ birthYear: Number(($event.target as HTMLInputElement).value) || null })"
-        />
-      </label>
-      <div class="field">نقش پروفایل
+        <label class="field">نام
+          <input
+            :value="profile.name"
+            maxlength="30"
+            @change="store.updateProfileById(profile.id, { name: ($event.target as HTMLInputElement).value.trim() || profile.name })"
+          />
+        </label>
+
+        <div class="grid gap-3 sm:grid-cols-2">
+          <label class="field">سال تولد (میلادی)
+            <input
+              type="number"
+              min="1900"
+              max="2100"
+              inputmode="numeric"
+              :value="profile.birthYear ?? ''"
+              @change="store.updateProfileById(profile.id, { birthYear: Number(($event.target as HTMLInputElement).value) || null })"
+            />
+          </label>
+          <div class="field">نقش پروفایل
+            <SelectMenu
+              :model-value="profile.role"
+              :options="roleOptions"
+              label="نقش پروفایل"
+              @update:model-value="store.updateProfileById(profile.id, { role: $event as ProfileRole })"
+            />
+          </div>
+          <div class="field sm:col-span-2">جنسیت (برای تقویم چکاپ)
+            <SelectMenu
+              :model-value="profile.sex"
+              :options="sexOptions"
+              label="جنسیت"
+              @update:model-value="store.updateProfileById(profile.id, { sex: $event as Sex })"
+            />
+          </div>
+        </div>
+      </li>
+    </ul>
+
+    <form class="flex flex-col gap-3 rounded-2xl border border-dashed border-slate-300 p-3 dark:border-slate-700" @submit.prevent="addProfile">
+      <p class="flex items-center gap-2 text-sm font-semibold">
+        <AppIcon name="plus" class="size-4 text-teal-600 dark:text-teal-300" />
+        افزودن پروفایل جدید
+      </p>
+      <div class="grid gap-2 sm:grid-cols-[1fr_10rem_auto]">
+        <input v-model="newName" placeholder="نام (مثلاً مادرم یا فرزندم)" maxlength="30" />
         <SelectMenu
-          :model-value="store.current.profile.role"
+          :model-value="newRole"
           :options="roleOptions"
-          label="نقش پروفایل"
-          @update:model-value="store.updateProfile({ role: $event as ProfileRole })"
+          label="نقش پروفایل جدید"
+          @update:model-value="newRole = $event as ProfileRole"
         />
+        <button type="submit" class="btn-primary inline-flex shrink-0 items-center justify-center gap-2">
+          <AppIcon name="plus" class="size-4" />
+          افزودن
+        </button>
       </div>
-      <div class="field sm:col-span-2">جنسیت (برای تقویم چکاپ)
-        <SelectMenu
-          :model-value="store.current.profile.sex"
-          :options="sexOptions"
-          label="جنسیت"
-          @update:model-value="store.updateProfile({ sex: $event as Sex })"
-        />
-      </div>
-    </div>
-
-    <form class="grid gap-2 sm:grid-cols-[1fr_10rem_auto]" @submit.prevent="addProfile">
-      <input v-model="newName" placeholder="نام پروفایل جدید (مثلاً مادرم یا فرزندم)" maxlength="30" />
-      <SelectMenu
-        :model-value="newRole"
-        :options="roleOptions"
-        label="نقش پروفایل جدید"
-        @update:model-value="newRole = $event as ProfileRole"
-      />
-      <button type="submit" class="btn-primary inline-flex shrink-0 items-center justify-center gap-2">
-        <AppIcon name="plus" class="size-4" />
-        افزودن
-      </button>
     </form>
-
-    <button v-if="store.profiles.length > 1" type="button" class="btn-danger" @click="removeCurrent">حذف این پروفایل</button>
   </PageCard>
 </template>

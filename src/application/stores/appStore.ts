@@ -126,6 +126,12 @@ export var useAppStore = defineStore('app', () => {
     Object.assign(current.value.profile, patch)
   }
 
+  function updateProfileById(id: string, patch: Partial<Omit<Profile, 'id'>>): void {
+    var target = data.value.profiles[id]
+    if (!target) throw new Error('پروفایل پیدا نشد')
+    Object.assign(target.profile, patch)
+  }
+
   function removeProfile(id: string): void {
     if (Object.keys(data.value.profiles).length <= 1) throw new Error('حداقل یک پروفایل باید بماند')
     delete data.value.profiles[id]
@@ -337,7 +343,7 @@ export var useAppStore = defineStore('app', () => {
   return {
     data, todayKey, current, profiles, shared, weekStart, weekNutrition, weekActivity, todayDrinks, tagCounts,
     weekSweetDrinks, todayCalories, activitySummary, checkupViews, visibleHabits, challengeFacts,
-    refreshToday, addProfile, setActiveProfile, updateProfile, removeProfile, updateGoals, updateSettings,
+    refreshToday, addProfile, setActiveProfile, updateProfile, updateProfileById, removeProfile, updateGoals, updateSettings,
     addMeal, removeMeal, addDrink, addActivity, removeActivity, addMeasurement, removeMeasurement,
     addMedication, toggleMedicationTaken, removeMedication, addAppointment, removeAppointment,
     addVaccine, removeVaccine, markCheckupDone, setCheckupInterval, updateHealthFile, addDoctor, removeDoctor,
